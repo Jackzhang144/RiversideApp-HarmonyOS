@@ -338,18 +338,21 @@ export struct ChatRootPage {
           .layoutWeight(1).width('100%').justifyContent(FlexAlign.Center)
       } else {
         List({ space: 9, scroller: this.scroller }) {
-          ForEach(this.searchState.results, (result: ChatSearchResult): void => {
-            ListItem() {
-              Column({ space: 5 }) {
-                Text(result.channel.title).fontSize(14).fontWeight(FontWeight.Bold).width('100%')
-                Text(`${result.message.username}：${result.message.displayText()}`)
-                  .fontSize(13).fontColor($r('sys.color.font_secondary')).maxLines(3).width('100%')
+          Repeat<ChatSearchResult>(this.searchState.results)
+            .each((row: RepeatItem<ChatSearchResult>) => {
+              ListItem() {
+                Column({ space: 5 }) {
+                  Text(row.item.channel.title).fontSize(14).fontWeight(FontWeight.Bold).width('100%')
+                  Text(`${row.item.message.username}：${row.item.message.displayText()}`)
+                    .fontSize(13).fontColor($r('sys.color.font_secondary')).maxLines(3).width('100%')
+                }
+                .width('100%').padding($r('app.float.card_content_padding')).backgroundColor($r('sys.color.comp_background_primary')).borderRadius($r('app.float.card_corner_radius'))
+                .border({ width: 1, color: $r('sys.color.comp_divider') })
+                .onClick((): void => this.onOpenSearchResult(row.item))
               }
-              .width('100%').padding($r('app.float.card_content_padding')).backgroundColor($r('sys.color.comp_background_primary')).borderRadius($r('app.float.card_corner_radius'))
-              .border({ width: 1, color: $r('sys.color.comp_divider') })
-              .onClick((): void => this.onOpenSearchResult(result))
-            }
-          }, (result: ChatSearchResult): string => result.message.id.toString())
+            })
+            .key((result: ChatSearchResult): string => result.message.id.toString())
+            .virtualScroll()
           if (this.searchState.hasMore || this.searchState.loadingMore || this.searchState.message.length > 0) {
             ListItem() {
               Button(this.searchState.loadingMore ? '正在加载' : '加载更多')

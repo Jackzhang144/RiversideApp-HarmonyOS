@@ -198,7 +198,7 @@ export struct ForumContentCard {
               } else {
                 Span(fragment.text)
               }
-            }, (fragment: RichContentInlineFragment, index: number): string => `${index}-${fragment.text}`)
+            }, (fragment: RichContentInlineFragment, index: number): string => `${index}-${fragment.kind}-${fragment.imageUrl}-${fragment.text}`)
           } else {
             Span(this.presentation.body)
           }
@@ -312,7 +312,7 @@ export struct ForumContentCard {
         Blank()
         ForEach(this.presentation.statistics, (statistic: ForumCardStatistic) => {
           this.Statistic(statistic)
-        }, (statistic: ForumCardStatistic): string => statistic.kind)
+        }, (statistic: ForumCardStatistic): string => `${statistic.kind}-${statistic.value}`)
       } else {
         ForEach(this.presentation.statistics, (statistic: ForumCardStatistic) => {
           this.Statistic(statistic)
