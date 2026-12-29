@@ -91,16 +91,19 @@ export struct CategoryTopicsPage {
         ListItem() {
           this.ListHeader()
         }
-        ForEach(this.state.items, (topic: Topic) => {
-          ListItem() {
-            ForumContentCard({
-              presentation: ForumCardPresentation.topicPreview(topic, this.categories, null, this.emojis),
-              onOpenTopic: (): void => {
-                this.onOpenTopic(topic);
-              }
-            })
-          }
-        }, (topic: Topic): string => `${topic.id}-emoji-${this.emojis.length}`)
+        Repeat<Topic>(this.state.items)
+          .each((row: RepeatItem<Topic>) => {
+            ListItem() {
+              ForumContentCard({
+                presentation: ForumCardPresentation.topicPreview(row.item, this.categories, null, this.emojis),
+                onOpenTopic: (): void => {
+                  this.onOpenTopic(row.item);
+                }
+              })
+            }
+          })
+          .key((topic: Topic): string => `${topic.id}-emoji-${this.emojis.length}`)
+          .virtualScroll()
         ListItem() {
           Column({ space: 8 }) {
             if (this.state.isLoadingMore) {

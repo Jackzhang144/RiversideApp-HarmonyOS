@@ -358,29 +358,32 @@ export struct ForumComposer {
         .justifyContent(FlexAlign.Center)
       } else {
         Grid() {
-          ForEach(this.visibleEmojis(), (emoji: ChatEmoji) => {
-            GridItem() {
-              Button() {
-                Column({ space: 3 }) {
-                  Image(emoji.imageUrl())
-                    .width(28)
-                    .height(28)
-                    .objectFit(ImageFit.Contain)
-                  Text(emoji.name)
-                    .fontSize(8)
-                    .fontColor($r('sys.color.font_tertiary'))
-                    .maxLines(1)
-                    .textOverflow({ overflow: TextOverflow.Ellipsis })
+          Repeat<ChatEmoji>(this.visibleEmojis())
+            .each((row: RepeatItem<ChatEmoji>) => {
+              GridItem() {
+                Button() {
+                  Column({ space: 3 }) {
+                    Image(row.item.imageUrl())
+                      .width(28)
+                      .height(28)
+                      .objectFit(ImageFit.Contain)
+                    Text(row.item.name)
+                      .fontSize(8)
+                      .fontColor($r('sys.color.font_tertiary'))
+                      .maxLines(1)
+                      .textOverflow({ overflow: TextOverflow.Ellipsis })
+                  }
                 }
+                .width('100%')
+                .height(54)
+                .backgroundColor($r('sys.color.comp_background_primary'))
+                .enabled(this.presentation.canEdit())
+                .onClick((): void => this.insertEmoji(row.item.name))
+                .accessibilityText(`插入 Emoji ${row.item.name}`)
               }
-              .width('100%')
-              .height(54)
-              .backgroundColor($r('sys.color.comp_background_primary'))
-              .enabled(this.presentation.canEdit())
-              .onClick((): void => this.insertEmoji(emoji.name))
-              .accessibilityText(`插入 Emoji ${emoji.name}`)
-            }
-          }, (emoji: ChatEmoji): string => emoji.name)
+            })
+            .key((emoji: ChatEmoji): string => emoji.name)
+            .virtualScroll()
         }
         .columnsTemplate('1fr 1fr 1fr 1fr 1fr')
         .columnsGap(7)
